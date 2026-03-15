@@ -18,8 +18,7 @@ def print_context(state):
     print("\n")
 
 
-def emulate(start, end, fpath, hook_func=print_context, silent=True):
-    proj = angr.Project(fpath, auto_load_libs=False)
+def emulate(start, end, proj, hook_func=print_context, silent=True):
     s = proj.factory.full_init_state() # important to fill out globals and such pretty pretty sure
     s.regs.eip = start
     s.options.add(angr.options.ZERO_FILL_UNCONSTRAINED_REGISTERS)
@@ -48,9 +47,8 @@ def emulate(start, end, fpath, hook_func=print_context, silent=True):
         succ = s.step().successors
         #print(len(succ)) # verifying its not doing any actual symex, just emulating, only one state at a time
         s = succ[0]
-    buf = s.memory.load(s.solver.eval(s.regs.edi), 67)
-    payload = s.solver.eval(buf, cast_to=bytes)
-    print(payload)
+
+    return s
 
 
 def hook_func(state):
@@ -65,9 +63,11 @@ def main():
         print("Usage: script.py target_file")
         sys.exit(1)
     fpath = sys.argv[1]
+    proj = angr.Project(fpath, auto_load_libs=False)
+
     #emu_start = 0x40535C
     #emu_end = 0x04053B2
-    #emulate(emu_start, emu_end, fpath, hook_func, silent=False)
+    #s = emulate(emu_start, emu_end, proj, hook_func, silent=False)
 
 if __name__ == "__main__":
     main()
